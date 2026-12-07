@@ -45,7 +45,7 @@ The Geonode module retrieves content. Google Sheets is a separate Make module wi
 
 Extraction, batch and crawl inputs expose **Render JavaScript**, browser wait settings, and proxy controls where defined by the module. Wait for a page lifecycle event or a CSS selector/XPath before capture. Setting a wait option enables JavaScript rendering. Country and proxy-type settings let you configure the request; rendering and account usage remain subject to your Geonode plan.
 
-For longer jobs, save the returned job ID and use separate start/status steps with bounded polling. The wait modules check the job every 3 seconds for up to about 20 seconds, because Make's default time limit for a module is 40 seconds. If the job is still running, they return its current status and job ID instead of failing. Do not resubmit a job just because it is still running.
+For longer jobs, save the returned job ID and use separate start/status steps with bounded polling. The wait modules check the job every 3 seconds for up to about 20 seconds, because Make's default time limit for a module is 40 seconds. If the job is still running after that, or did not complete, they fail with the job ID in the error message; check the job later with the matching `Get` module. Do not resubmit a job just because it is still running.
 
 ### Know which output to map
 
@@ -146,8 +146,8 @@ Two patterns are exposed for every async-style endpoint:
 Make's default time limit for a module is 40 seconds, and the `repeat` delay
 and limit must be fixed values. So each `*-wait` module checks the status
 every 3 seconds with a `repeat` limit of 7 (about 20 seconds), and then reads
-the job once more. If the job is still running at that point, the module returns its
-current status and job ID instead of failing. Use the matching `Get` module
+the job once more. If the job is still running at that point, or did not complete, the module
+fails with the job ID in the error message. Use the matching `Get` module
 to check it later.
 
 ## Browser wait configuration
@@ -329,7 +329,7 @@ Before publishing, verify in a Make scenario:
 - [ ] Create connection: succeeds, fails clearly with bad key (401).
 - [ ] `Extract a URL`: happy path on `https://example.com`.
 - [ ] `Start an extraction job` → `Get an extraction job` chain.
-- [ ] `Extract a URL (wait for completion)`: finishes within about 20 seconds, or returns the running status.
+- [ ] `Extract a URL (wait for completion)`: finishes within about 20 seconds, or fails with the job ID.
 - [ ] `Search extraction jobs`: pagination iterates all pages (needs more than
       100 jobs); date filters work, and an
       untouched date or a date mapped to an empty value sends no `start_date` or

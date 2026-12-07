@@ -43,8 +43,8 @@
         "name": "wait_timeout",
         "type": "uinteger",
         "label": "Wait timeout",
-        "help": "Extra time to wait after each URL's page is ready, in milliseconds, from `0` to `30000`. Setting any wait option turns on **Render JavaScript**.",
-        "validate": { "max": 30000 }
+        "help": "Extra time to wait after each URL's page is ready, in milliseconds, from `0` to `10000`. This module waits about 20 seconds in total; for longer waits use the Start and Get modules. Setting any wait option turns on **Render JavaScript**.",
+        "validate": { "max": 10000 }
     },
     {
         "name": "proxy_country",

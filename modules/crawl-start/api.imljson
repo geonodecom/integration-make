@@ -20,6 +20,12 @@
         }
     },
     "response": {
-        "output": "{{body}}"
+        "output": "{{body}}",
+        "error": {
+            "500": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "502": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "503": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "504": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." }
+        }
     }
 }

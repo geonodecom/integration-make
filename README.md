@@ -55,7 +55,7 @@ The Geonode module retrieves content. Google Sheets is a separate Make module wi
 
 Extraction, batch and crawl inputs expose **Render JavaScript**, browser wait settings, and proxy controls where defined by the module. Wait for a page lifecycle event or a CSS selector/XPath before capture. Setting a wait option enables JavaScript rendering. Country and proxy-type settings let you configure the request; rendering and account usage remain subject to your Geonode plan.
 
-For longer jobs, save the returned job ID and use separate start/status steps with bounded polling. The wait modules check the job every 3 seconds for up to about 20 seconds, because Make's default time limit for a module is 40 seconds. If the job is still running, they return its current status and job ID instead of failing. Do not resubmit a job just because it is still running.
+For longer jobs, save the returned job ID and use separate start/status steps with bounded polling. The wait modules check the job every 3 seconds for up to about 20 seconds, because Make's default time limit for a module is 40 seconds. If the job is still running after that, or did not complete, they fail with the job ID in the error message; check the job later with the matching `Get` module. Do not resubmit a job just because it is still running.
 
 ### Know which output to map
 

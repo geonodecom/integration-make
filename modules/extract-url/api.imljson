@@ -6,6 +6,7 @@
         "formats": "{{parameters.formats}}",
         "render_js": "{{if(ifempty(parameters.wait_for, ifempty(parameters.wait_until, parameters.wait_timeout)), true, parameters.render_js)}}",
         "processing_mode": "sync",
+        "timeout": 35000,
         "proxy": {
             "country": "{{parameters.proxy_country}}",
             "type": "{{parameters.proxy_type}}"
@@ -18,6 +19,12 @@
         "headers": "{{toCollection(parameters.headers, 'key', 'value')}}"
     },
     "response": {
-        "output": "{{body}}"
+        "output": "{{body}}",
+        "error": {
+            "500": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "502": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "503": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+            "504": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." }
+        }
     }
 }

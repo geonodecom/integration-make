@@ -17,7 +17,7 @@
                 "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, ifempty(body.detail[1].msg, ifempty(body.detail, 'Unknown error'))))}}{{if(ifempty(body.error.code, body.code), ' (error code: ', '')}}{{ifempty(body.error.code, body.code)}}{{if(ifempty(body.error.code, body.code), ')', '')}}"
             },
             "408": {
-                "type": "ConnectionError",
+                "type": "RuntimeError",
                 "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, ifempty(body.detail[1].msg, ifempty(body.detail, 'Unknown error'))))}}{{if(ifempty(body.error.code, body.code), ' (error code: ', '')}}{{ifempty(body.error.code, body.code)}}{{if(ifempty(body.error.code, body.code), ')', '')}}"
             },
             "422": {

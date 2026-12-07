@@ -1,5 +1,5 @@
 ﻿{
-    "url": "/batch/{{parameters.job_id}}",
+    "url": "/batch/{{encodeURL(parameters.job_id)}}",
     "method": "GET",
     "qs": {
         "page": "{{parameters.page}}",
