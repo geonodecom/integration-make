@@ -22,7 +22,13 @@
         },
         "response": {
             "temp": { "job_id": "{{body.job_id}}" },
-            "output": null
+            "output": null,
+            "error": {
+                "500": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+                "502": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+                "503": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." },
+                "504": { "type": "RuntimeError", "message": "[{{statusCode}}] {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. Not retried automatically: the request may already have run and been billed." }
+            }
         }
     },
     {
@@ -33,13 +39,21 @@
             "page_size": 1
         },
         "response": {
-            "temp": { "status": "{{body.status}}" },
-            "output": null
+            "temp": { "status": "{{body.status}}", "polls": "{{ifempty(temp.polls, 0) + 1}}" },
+            "output": null,
+            "error": {
+                "408": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "429": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "500": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "502": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "503": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "504": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." }
+            }
         },
         "repeat": {
-            "condition": "{{temp.status === 'queued' || temp.status === 'processing'}}",
+            "condition": "{{(temp.status === 'queued' || temp.status === 'processing') && temp.polls < 7}}",
             "delay": 3000,
-            "limit": 7
+            "limit": 8
         }
     },
     {
@@ -50,7 +64,20 @@
             "page_size": "{{parameters.results_page_size}}"
         },
         "response": {
-            "output": "{{body}}"
+            "valid": {
+                "condition": "{{body.status === 'completed'}}",
+                "type": "RuntimeError",
+                "message": "Job {{temp.job_id}} has status {{body.status}}. If it is still queued or processing, it keeps running: check it later with Get a crawl. {{ifempty(body.error.message, ifempty(body.error, body.message))}}"
+            },
+            "output": "{{body}}",
+            "error": {
+                "408": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "429": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "500": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "502": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "503": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." },
+                "504": { "type": "RuntimeError", "message": "[{{statusCode}}] Could not check job {{temp.job_id}}: {{ifempty(body.error.message, ifempty(body.message, 'Server error'))}}. The job keeps running; check it with Get a crawl." }
+            }
         }
     }
 ]

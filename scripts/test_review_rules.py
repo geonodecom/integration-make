@@ -101,7 +101,7 @@ class ReviewRulesTest(unittest.TestCase):
     def test_error_types_are_set_per_status(self) -> None:
         # Make wants `type` as one string; a type for one status goes under that status with its own message.
         expected = {
-            "base.imljson": {"400": "DataError", "401": "InvalidAccessTokenError", "408": "ConnectionError", "422": "DataError"},
+            "base.imljson": {"400": "DataError", "401": "InvalidAccessTokenError", "408": "RuntimeError", "422": "DataError"},
             "connections/api-key/api.imljson": {"401": "InvalidAccessTokenError", "403": "InvalidAccessTokenError"},
         }
         for relative, types in expected.items():
@@ -117,8 +117,12 @@ class ReviewRulesTest(unittest.TestCase):
             api = load(path)
             return api if isinstance(api, list) else [api]
 
+        # Make checks validate.pattern only on typed values, not on values mapped from another module,
+        # so the path must also encode the ID ("../statistics" -> "..%2Fstatistics", one path segment).
+        urls = [r.get("url", "") for path in module_files("api.imljson") for r in requests(path)]
+        self.assertFalse([u for u in urls if "{{parameters.job_id}}" in u], "job ID in a path must go through encodeURL")
         modules = [path.parent for path in module_files("api.imljson")
-                   if any("{{parameters.job_id}}" in r.get("url", "") for r in requests(path))]
+                   if any("{{encodeURL(parameters.job_id)}}" in r.get("url", "") for r in requests(path))]
         self.assertEqual(len(modules), 5)
         for module in modules:
             job_id = next(f for f in load(module / "expect.imljson") if f["name"] == "job_id")
@@ -126,6 +130,32 @@ class ReviewRulesTest(unittest.TestCase):
             self.assertTrue(pattern.fullmatch("01a21393-fafa-75e6-a79a-df792e21ccab"), module.name)
             for bad in ("../statistics", "a/b", "a?b", "a#b", ""):
                 self.assertIsNone(pattern.fullmatch(bad), f"{module.name}: {bad!r}")
+
+    def test_paid_requests_are_not_retried(self) -> None:
+        # Make re-runs a module after a ConnectionError (its default for 5xx). A re-run POST can bill twice,
+        # and a re-run wait module starts a new job, so these failures must be RuntimeError.
+        for path in module_files("api.imljson"):
+            api = load(path)
+            calls = api if isinstance(api, list) else [api]
+            # make-api-call takes its method from the user, so it can be a paid POST too.
+            if not any(c.get("method") in ("POST", "{{parameters.method}}") for c in calls):
+                continue
+            for call in calls:
+                error = call["response"]["error"]
+                for code in ("500", "502", "503", "504"):
+                    self.assertEqual(error[code]["type"], "RuntimeError", f"{path.parent.name}: {code}")
+                # /map bills on 408; Make's own default for 408 is RuntimeError.
+                self.assertEqual(error.get("408", {}).get("type", "RuntimeError"), "RuntimeError", path.parent.name)
+            if len(calls) > 1:  # wait modules: the last call fails unless the job completed
+                valid = calls[-1]["response"]["valid"]
+                self.assertEqual(valid["condition"], "{{body.status === 'completed'}}", path.parent.name)
+                self.assertIn("{{temp.job_id}}", valid["message"], path.parent.name)
+                # At its repeat limit Make throws "Maximum number of repeats exceeded" and skips the last call,
+                # so the module counts polls itself and stops one poll before the limit.
+                poll = calls[1]
+                self.assertIn("temp.polls < 7", poll["repeat"]["condition"], path.parent.name)
+                self.assertGreater(poll["repeat"]["limit"], 7, path.parent.name)
+        self.assertEqual(load(APP_ROOT / "base.imljson")["response"]["error"]["408"]["type"], "RuntimeError")
 
     def test_api_key_is_sanitized(self) -> None:
         for relative in ("base.imljson", "connections/api-key/api.imljson"):

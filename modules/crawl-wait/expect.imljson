@@ -37,8 +37,8 @@
         "name": "wait_timeout",
         "type": "uinteger",
         "label": "Wait timeout",
-        "help": "Extra time to wait after each page is ready, in milliseconds, from `0` to `30000`. Setting any wait option turns on **Render JavaScript**.",
-        "validate": { "max": 30000 }
+        "help": "Extra time to wait after each page is ready, in milliseconds, from `0` to `10000`. This module waits about 20 seconds in total; for longer waits use the Start and Get modules. Setting any wait option turns on **Render JavaScript**.",
+        "validate": { "max": 10000 }
     },
     { "name": "same_domain_only", "type": "boolean", "label": "Same domain only", "help": "Follows only links on the same domain as the seed URL.", "default": true },
     { "name": "include_subdomains", "type": "boolean", "label": "Include subdomains", "help": "If **Same domain only** is on, also follows links to subdomains of the seed URL's domain.", "default": false },
